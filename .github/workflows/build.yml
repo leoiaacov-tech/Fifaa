@@ -1,0 +1,34 @@
+name: Build PS1
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compilar con PSn00bSDK
+        run: |
+          docker run --rm --entrypoint /bin/bash \
+            -v "$PWD":/project -w /project \
+            ghcr.io/lameguy64/psn00bsdk:latest \
+            -c 'cmake -S . -B build \
+                  -DCMAKE_TOOLCHAIN_FILE=$PSN00BSDK_LIBS/cmake/sdk.cmake \
+                  -DPSN00BSDK_TC= -DPSN00BSDK_TARGET=mipsel-none-elf \
+                && cmake --build build'
+
+      - name: Listar resultado
+        run: ls -la build
+
+      - name: Renombrar
+        run: cp build/iss_ps1.exe Super_Striker_PS1.exe
+
+      - name: Subir Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Super_Striker_PS1
+          path: Super_Striker_PS1.exe
